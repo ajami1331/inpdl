@@ -52,6 +52,18 @@ void nix_processor_init(void)
         exit(EXIT_FAILURE);
     }
 
+    struct sockaddr_in bound_addr;
+    socklen_t bound_addr_len = sizeof(bound_addr);
+    if (getsockname(socket_fd, (struct sockaddr *)&bound_addr, &bound_addr_len) == 0)
+    {
+        char addr[INET_ADDRSTRLEN];
+        if (inet_ntop(AF_INET, &bound_addr.sin_addr, addr, sizeof(addr)) != NULL)
+        {
+            fprintf(stdout, "Listening on %s:%d\n", addr, ntohs(bound_addr.sin_port));
+            fflush(stdout);
+        }
+    }
+
     pfds = malloc(sizeof(struct pollfd));
 
     pfds->fd = socket_fd;
